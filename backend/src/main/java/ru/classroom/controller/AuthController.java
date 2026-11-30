@@ -47,9 +47,9 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<LocalLoginUserResponse> localLogin(@Valid @RequestBody LocalLoginUserRequest request, HttpServletResponse response) {
         LocalLoginResult result = userAuthenticationService.localLogin(request, response);
-        refreshTokenCookieService.setRefreshTokenCookie(result.getUserId(), response);
+        refreshTokenCookieService.setRefreshTokenCookie(result.userId(), response);
 
-        return ResponseEntity.ok(result.getLocalLoginUserResponse());
+        return ResponseEntity.ok(result.localLoginUserResponse());
     }
 
     /**

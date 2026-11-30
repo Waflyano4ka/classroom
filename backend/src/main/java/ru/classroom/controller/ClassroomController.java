@@ -138,6 +138,11 @@ public class ClassroomController {
         );
     }
 
+    /**
+     * Возвращает список участников указанного класса с группировкой по ролям.
+     * @param classroomId идентификатор класса
+     * @return информация об участниках класса
+     */
     @GetMapping("/{classroomId}/members")
     public ResponseEntity<DetailedClassroomMembersResponse> getDetailedClassroomMembers(@PathVariable String classroomId) {
         return ResponseEntity.ok(

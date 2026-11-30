@@ -1,14 +1,5 @@
 package ru.classroom.dto.classroom;
 
-public class InviteCodeResponse {
+public record InviteCodeResponse(String inviteCode) {
 
-    private final String inviteCode;
-
-    public InviteCodeResponse(String inviteCode) {
-        this.inviteCode = inviteCode;
-    }
-
-    public String getInviteCode() {
-        return inviteCode;
-    }
 }

@@ -1,14 +1,5 @@
 package ru.classroom.dto.auth;
 
-public class LocalLoginUserResponse {
+public record LocalLoginUserResponse(String token) {
 
-    private final String token;
-
-    public LocalLoginUserResponse(String token) {
-        this.token = token;
-    }
-
-    public String getToken() {
-        return token;
-    }
 }

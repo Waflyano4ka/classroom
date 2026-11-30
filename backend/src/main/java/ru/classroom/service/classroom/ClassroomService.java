@@ -283,10 +283,10 @@ public class ClassroomService {
      * @return DTO карточки класса
      */
     private DetailedClassroomResponse toDetailedClassroomResponse(ClassroomWithCreatorProjection classroomWithCreatorProjection) {
-        ClassroomMembership membership = classroomWithCreatorProjection.getMembership();
+        ClassroomMembership membership = classroomWithCreatorProjection.membership();
         Classroom classroom = membership.getClassroom();
         Role role = membership.getRole();
-        User creator = classroomWithCreatorProjection.getCreator();
+        User creator = classroomWithCreatorProjection.creator();
         return new DetailedClassroomResponse(
                 membership.getId(),
                 classroom.getName(),
@@ -310,10 +310,10 @@ public class ClassroomService {
      * @return DTO карточки класса
      */
     private ClassroomCardResponse toClassroomCardResponse(ClassroomWithCreatorProjection classroomWithCreatorProjection) {
-        ClassroomMembership membership = classroomWithCreatorProjection.getMembership();
+        ClassroomMembership membership = classroomWithCreatorProjection.membership();
         Classroom classroom = membership.getClassroom();
         Role role = membership.getRole();
-        User creator = classroomWithCreatorProjection.getCreator();
+        User creator = classroomWithCreatorProjection.creator();
         return new ClassroomCardResponse(
                 membership.getId(),
                 classroom.getId(),

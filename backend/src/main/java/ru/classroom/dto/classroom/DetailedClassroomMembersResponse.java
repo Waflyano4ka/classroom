@@ -5,17 +5,6 @@ import ru.classroom.constant.RoleCode;
 import java.util.List;
 import java.util.Map;
 
-public class DetailedClassroomMembersResponse {
+public record DetailedClassroomMembersResponse(Map<RoleCode, List<ClassroomMemberResponse>> members) {
 
-    private final Map<RoleCode, List<ClassroomMemberResponse>> members;
-
-    public DetailedClassroomMembersResponse(
-            Map<RoleCode, List<ClassroomMemberResponse>> members
-    ) {
-        this.members = members;
-    }
-
-    public Map<RoleCode, List<ClassroomMemberResponse>> getMembers() {
-        return members;
-    }
 }
