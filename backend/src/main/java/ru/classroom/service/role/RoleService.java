@@ -14,6 +14,12 @@ public class RoleService {
         this.roleRepository = roleRepository;
     }
 
+    /**
+     * Находит роль по её коду.
+     * @param code код роли
+     * @return найденная роль
+     * @throws IllegalStateException если роль с указанным кодом не найдена
+     */
     public Role getRoleByCode (RoleCode code) {
         String codeName = code.getCode();
         return roleRepository.findByCode(codeName)

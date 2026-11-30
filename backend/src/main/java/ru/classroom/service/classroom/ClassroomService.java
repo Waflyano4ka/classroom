@@ -146,8 +146,6 @@ public class ClassroomService {
                         isHidden,
                         isMyProjects,
                         RoleCode.CREATOR.getCode(),
-                        false,
-                        false,
                         normalizedSearch,
                         pageable
                 )
@@ -168,9 +166,7 @@ public class ClassroomService {
         return classroomMembershipRepository.findByClassroomIdAndUserId(
                         classroomId,
                         user.getId(),
-                        RoleCode.CREATOR.getCode(),
-                        false,
-                        false
+                        RoleCode.CREATOR.getCode()
                 )
                 .map(this::toDetailedClassroomResponse)
                 .orElseThrow(() -> new NotFoundException(
@@ -180,6 +176,7 @@ public class ClassroomService {
 
     /**
      * Получает подробную информацию об участниках класса с группировкой по ролям.
+     * Заблокированные участники не отображаются создателю и преподавателям класса.
      * @param classroomId идентификатор класса
      * @return участники класса, сгруппированные по ролям
      * @throws UserNotFoundException если авторизованный пользователь не найден
@@ -187,23 +184,22 @@ public class ClassroomService {
      */
     @Transactional(readOnly = true)
     public DetailedClassroomMembersResponse getDetailedClassroomMembers(String classroomId) {
-        User user = userService.getCurrentUser();
 
-        //todo перенести в метод сервиса
+        List<ClassroomMembership> memberships = classroomMembershipRepository.findAllActiveMembersByClassroomId(classroomId);
 
-        List<ClassroomMembership> memberships =
-                classroomMembershipRepository.findAllActiveMembersByClassroomId(classroomId, false);
+        String currentRole = getMemberByUserFromMemberships(
+                memberships,
+                userService.getCurrentUser().getId()
+        ).getRole().getCode();
 
-        boolean isMember = memberships.stream()
-                .map(ClassroomMembership::getUser)
-                .map(User::getId)
-                .anyMatch(userId -> userId.equals(user.getId()));
-
-        if(!isMember) {
-            throw new NotFoundException("Класс не найден");
-        }
+        boolean canViewBlockedMembers =
+                RoleCode.CREATOR.getCode().equals(currentRole)
+                        || RoleCode.TEACHER.getCode().equals(currentRole);
 
         Map<RoleCode, List<ClassroomMemberResponse>> members = memberships.stream()
+                .filter(membership ->
+                        !canViewBlockedMembers || !membership.isBlocked()
+                )
                 .collect(Collectors.groupingBy(
                         membership -> RoleCode.valueOf(membership.getRole().getCode()),
                         () -> new EnumMap<>(RoleCode.class),
@@ -345,5 +341,23 @@ public class ClassroomService {
         } while (classroomRepository.existsById(classroomId));
 
         return classroomId;
+    }
+
+    /**
+     * Находит участника класса по идентификатору пользователя среди переданных участников.
+     *
+     * @param memberships список участников класса
+     * @param userId идентификатор пользователя
+     * @return найденная сущность участника класса
+     * @throws NotFoundException если пользователь не является участником класса
+     */
+    private ClassroomMembership getMemberByUserFromMemberships(
+            List<ClassroomMembership> memberships,
+            String userId
+    ) {
+        return memberships.stream()
+                .filter(membership -> membership.getUser().getId().equals(userId))
+                .findAny()
+                .orElseThrow(() -> new NotFoundException("Класс не найден"));
     }
 }

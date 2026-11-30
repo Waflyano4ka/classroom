@@ -31,8 +31,8 @@ public interface ClassroomMembershipRepository extends JpaRepository<ClassroomMe
             WHERE cm.user.id = :userId
               AND (:isMyProject = false OR cm.role.code = :creatorRoleCode)
               AND (:isHidden = true OR cm.hidden = false)
-              AND (cm.leave = :isLeave)
-              AND (cm.blocked = :isBlocked)
+              AND cm.leave = false
+              AND cm.blocked = false
               AND (
                   :search = ''
                   OR LOWER(cm.classroom.name) LIKE LOWER(CONCAT('%', :search, '%'))
@@ -43,8 +43,6 @@ public interface ClassroomMembershipRepository extends JpaRepository<ClassroomMe
             @Param("isHidden") boolean isHidden,
             @Param("isMyProject") boolean isMyProject,
             @Param("creatorRoleCode") String creatorRoleCode,
-            @Param("isLeave") boolean isLeave,
-            @Param("isBlocked") boolean isBlocked,
             @Param("search") String search,
             Pageable pageable
     );
@@ -57,11 +55,11 @@ public interface ClassroomMembershipRepository extends JpaRepository<ClassroomMe
         SELECT cm
         FROM ClassroomMembership cm
         WHERE cm.classroom.id = :classroomId
-          AND cm.leave = :isLeave
+          AND cm.leave = false
+          AND cm.blocked = false
         """)
     List<ClassroomMembership> findAllActiveMembersByClassroomId(
-            @Param("classroomId") String classroomId,
-            @Param("isLeave") boolean isLeave
+            @Param("classroomId") String classroomId
     );
 
     @EntityGraph(attributePaths = {
@@ -80,15 +78,13 @@ public interface ClassroomMembershipRepository extends JpaRepository<ClassroomMe
         LEFT JOIN creatorCm.user creatorUser
         WHERE c.id = :classroomId
           AND cm.user.id = :userId
-          AND (cm.leave = :isLeave)
-          AND (cm.blocked = :isBlocked)
+          AND cm.leave = false
+          AND cm.blocked = false
         """)
     Optional<ClassroomWithCreatorProjection> findByClassroomIdAndUserId(
             @Param("classroomId") String classroomId,
             @Param("userId") String userId,
-            @Param("creatorRoleCode") String creatorRoleCode,
-            @Param("isLeave") boolean isLeave,
-            @Param("isBlocked") boolean isBlocked
+            @Param("creatorRoleCode") String creatorRoleCode
     );
 
     Optional<ClassroomMembership> findByClassroomIdAndUserId(String classroomId, String userId);
