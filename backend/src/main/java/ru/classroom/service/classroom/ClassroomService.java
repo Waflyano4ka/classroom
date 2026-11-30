@@ -10,9 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.classroom.constant.RoleCode;
 import ru.classroom.dto.ClassroomWithCreatorProjection;
-import ru.classroom.dto.classroom.ClassroomCardResponse;
-import ru.classroom.dto.classroom.CreateClassroomRequest;
-import ru.classroom.dto.classroom.DetailedClassroomResponse;
+import ru.classroom.dto.classroom.*;
 import ru.classroom.dto.classroommembership.NameClassroomResponse;
 import ru.classroom.entity.*;
 import ru.classroom.exception.ConflictException;
@@ -25,6 +23,11 @@ import ru.classroom.repository.RoleRepository;
 import ru.classroom.service.user.UserService;
 import ru.classroom.util.ClassroomCodeGenerator;
 import ru.classroom.util.IdGenerator;
+
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 public class ClassroomService {
@@ -187,6 +190,47 @@ public class ClassroomService {
     }
 
     /**
+     * Получает подробную информацию об участниках класса с группировкой по ролям.
+     * @param classroomId идентификатор класса
+     * @return участники класса, сгруппированные по ролям
+     * @throws UserNotFoundException если авторизованный пользователь не найден
+     * @throws NotFoundException если класс не найден или пользователь не является его участником
+     */
+    @Transactional(readOnly = true)
+    public DetailedClassroomMembersResponse getDetailedClassroomMembers(String classroomId) {
+        User user = userService.getCurrentUser()
+                .orElseThrow(() -> new UserNotFoundException(
+                        "Авторизованный пользователь не найден"
+                ));
+
+        //todo перенести в метод сервиса
+
+        List<ClassroomMembership> memberships =
+                classroomMembershipRepository.findAllActiveMembersByClassroomId(classroomId, false);
+
+        boolean isMember = memberships.stream()
+                .map(ClassroomMembership::getUser)
+                .map(User::getId)
+                .anyMatch(userId -> userId.equals(user.getId()));
+
+        if(!isMember) {
+            throw new NotFoundException("Класс не найден");
+        }
+
+        Map<RoleCode, List<ClassroomMemberResponse>> members = memberships.stream()
+                .collect(Collectors.groupingBy(
+                        membership -> RoleCode.valueOf(membership.getRole().getCode()),
+                        () -> new EnumMap<>(RoleCode.class),
+                        Collectors.mapping(
+                                this::toClassroomMemberResponse,
+                                Collectors.toList()
+                        )
+                ));
+
+        return new DetailedClassroomMembersResponse(members);
+    }
+
+    /**
      * Генерирует уникальный код приглашения, проверяя его отсутствие в базе данных.
      * @return уникальный код приглашения
      */
@@ -284,6 +328,23 @@ public class ClassroomService {
                 membership.isFavorite(),
                 membership.isHidden(),
                 classroom.isArchived()
+        );
+    }
+
+    /**
+     * Преобразует сущность участника класса в DTO.
+     * @param membership участник класса
+     * @return DTO с информацией об участнике
+     */
+    private ClassroomMemberResponse toClassroomMemberResponse(ClassroomMembership membership) {
+        User user = membership.getUser();
+        return new ClassroomMemberResponse(
+                membership.getId(),
+                user.getId(),
+                user.getUsername(),
+                user.getLastName(),
+                user.getFirstName(),
+                user.getMiddleName()
         );
     }
 

@@ -137,4 +137,11 @@ public class ClassroomController {
                 classroomService.getDetailedClassroom(classroomId)
         );
     }
+
+    @GetMapping("/{classroomId}/members")
+    public ResponseEntity<DetailedClassroomMembersResponse> getDetailedClassroomMembers(@PathVariable String classroomId) {
+        return ResponseEntity.ok(
+                classroomService.getDetailedClassroomMembers(classroomId)
+        );
+    }
 }

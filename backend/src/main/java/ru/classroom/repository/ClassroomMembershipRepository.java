@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import ru.classroom.dto.ClassroomWithCreatorProjection;
 import ru.classroom.entity.ClassroomMembership;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface ClassroomMembershipRepository extends JpaRepository<ClassroomMembership, String> {
@@ -46,6 +47,21 @@ public interface ClassroomMembershipRepository extends JpaRepository<ClassroomMe
             @Param("isBlocked") boolean isBlocked,
             @Param("search") String search,
             Pageable pageable
+    );
+
+    @EntityGraph(attributePaths = {
+            "user",
+            "role"
+    })
+    @Query("""
+        SELECT cm
+        FROM ClassroomMembership cm
+        WHERE cm.classroom.id = :classroomId
+          AND cm.leave = :isLeave
+        """)
+    List<ClassroomMembership> findAllActiveMembersByClassroomId(
+            @Param("classroomId") String classroomId,
+            @Param("isLeave") boolean isLeave
     );
 
     @EntityGraph(attributePaths = {
