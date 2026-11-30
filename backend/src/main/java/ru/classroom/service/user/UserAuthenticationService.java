@@ -106,10 +106,7 @@ public class UserAuthenticationService extends UserService {
      */
     @Transactional
     public void changePassword(ChangePasswordRequest request) {
-        User user = getCurrentUser()
-                .orElseThrow(() -> new UserNotFoundException(
-                        "Авторизованный пользователь не найден"
-                ));
+        User user = getCurrentUser();
 
         UserCredentials credentials = userCredentialsRepository
                 .findById(user.getId())

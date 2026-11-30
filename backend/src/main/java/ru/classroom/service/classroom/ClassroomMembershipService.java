@@ -14,6 +14,7 @@ import ru.classroom.exception.UserNotFoundException;
 import ru.classroom.repository.ClassroomMembershipRepository;
 import ru.classroom.repository.ClassroomRepository;
 import ru.classroom.repository.RoleRepository;
+import ru.classroom.service.role.RoleService;
 import ru.classroom.service.user.UserService;
 
 import java.util.Optional;
@@ -25,7 +26,7 @@ public class ClassroomMembershipService {
     private final ClassroomMembershipRepository classroomMembershipRepository;
     private final ClassroomRepository classroomRepository;
     private final ClassroomService classroomService;
-    private final RoleRepository roleRepository;
+    private final RoleService roleService;
     private final UserService userService;
 
     public ClassroomMembershipService(
@@ -33,13 +34,13 @@ public class ClassroomMembershipService {
             ClassroomMembershipRepository classroomMembershipRepository,
             ClassroomRepository classroomRepository,
             ClassroomService classroomService,
-            RoleRepository roleRepository,
+            RoleService roleService,
             UserService userService) {
         this.classroomMembershipAccessService = classroomMembershipAccessService;
         this.classroomMembershipRepository = classroomMembershipRepository;
         this.classroomRepository = classroomRepository;
         this.classroomService = classroomService;
-        this.roleRepository = roleRepository;
+        this.roleService = roleService;
         this.userService = userService;
     }
 
@@ -85,10 +86,7 @@ public class ClassroomMembershipService {
      */
     @Transactional
     public NameClassroomResponse joinClassroom(String inviteCode) {
-        User user = userService.getCurrentUser()
-                .orElseThrow(() -> new UserNotFoundException(
-                        "Авторизованный пользователь не найден"
-                ));
+        User user = userService.getCurrentUser();
 
         Classroom classroom = classroomRepository.findByInviteCode(inviteCode)
                 .orElseThrow(() -> new NotFoundException(
@@ -115,10 +113,7 @@ public class ClassroomMembershipService {
                 throw new ConflictException("Вы уже состоите в этом классе");
             }
         } else {
-            Role studentRole = roleRepository.findByCode(RoleCode.STUDENT.getCode())
-                    .orElseThrow(() -> new IllegalStateException(
-                            "Роль STUDENT не найдена"
-                    ));
+            Role studentRole = roleService.getRoleByCode(RoleCode.STUDENT);
 
             String classroomMembershipId = classroomService.generateClassroomMembershipId();
             ClassroomMembership newMembership = new ClassroomMembership(

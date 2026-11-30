@@ -40,10 +40,7 @@ public class ClassroomMembershipAccessService {
                         "Данный класс не найден"
                 ));
 
-        User currentUser = userService.getCurrentUser()
-                .orElseThrow(() -> new UserNotFoundException(
-                        "Авторизованный пользователь не найден"
-                ));
+        User currentUser = userService.getCurrentUser();
 
         if (!membership.getUser().equals(currentUser)) {
             throw new ForbiddenException(

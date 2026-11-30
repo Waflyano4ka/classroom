@@ -46,8 +46,7 @@ public class UserService {
      */
     @Transactional(readOnly = true)
     public CurrentUserResponse getCurrentUserResponse() {
-        return getCurrentUser().map(this::toCurrentUserResponse)
-                .orElseThrow(() -> new UsernameNotFoundException("Не удалось найти вашу учётную запись"));
+        return toCurrentUserResponse(getCurrentUser());
     }
 
     /**
@@ -61,10 +60,7 @@ public class UserService {
      */
     @Transactional
     public CurrentUserResponse updateCurrentUser(UpdateCurrentUserRequest request) {
-        User user = getCurrentUser()
-                .orElseThrow(() -> new UserNotFoundException(
-                        "Авторизованный пользователь не найден"
-                ));
+        User user = getCurrentUser();
 
         if (!user.getUsername().equals(request.getUsername())) {
             if (userRepository.existsByUsername(request.getUsername())) {
@@ -92,13 +88,15 @@ public class UserService {
      * @return текущий пользователь или пустой {@link Optional}, если учётная запись не найдена
      * @throws AuthenticationCredentialsNotFoundException если не удалось определить текущего пользователя
      */
-    public Optional<User> getCurrentUser() {
+    public User getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || !(authentication.getPrincipal() instanceof String userId)) {
             throw new AuthenticationCredentialsNotFoundException("Не удалось определить текущего пользователя");
         }
 
-        return userRepository.findById(userId);
+        return userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException(
+                "Авторизованный пользователь не найден"
+        ));
     }
 
     /**

@@ -20,6 +20,7 @@ import ru.classroom.repository.ClassroomColorRepository;
 import ru.classroom.repository.ClassroomMembershipRepository;
 import ru.classroom.repository.ClassroomRepository;
 import ru.classroom.repository.RoleRepository;
+import ru.classroom.service.role.RoleService;
 import ru.classroom.service.user.UserService;
 import ru.classroom.util.ClassroomCodeGenerator;
 import ru.classroom.util.IdGenerator;
@@ -40,7 +41,7 @@ public class ClassroomService {
     private final ClassroomColorRepository classroomColorRepository;
     private final ClassroomCodeGenerator classroomCodeGenerator;
     private final ClassroomRepository classroomRepository;
-    private final RoleRepository roleRepository;
+    private final RoleService roleService;
     private final UserService userService;
     private final IdGenerator idGenerator;
 
@@ -50,7 +51,7 @@ public class ClassroomService {
             ClassroomColorRepository classroomColorRepository,
             ClassroomCodeGenerator classroomCodeGenerator,
             ClassroomRepository classroomRepository,
-            RoleRepository roleRepository,
+            RoleService roleService,
             UserService userService,
             IdGenerator idGenerator
     ) {
@@ -59,7 +60,7 @@ public class ClassroomService {
         this.classroomColorRepository = classroomColorRepository;
         this.classroomCodeGenerator = classroomCodeGenerator;
         this.classroomRepository = classroomRepository;
-        this.roleRepository = roleRepository;
+        this.roleService = roleService;
         this.userService = userService;
         this.idGenerator = idGenerator;
     }
@@ -74,10 +75,7 @@ public class ClassroomService {
      */
     @Transactional
     public NameClassroomResponse createClassroom(CreateClassroomRequest request) {
-        User user = userService.getCurrentUser()
-                .orElseThrow(() -> new UserNotFoundException(
-                        "Авторизованный пользователь не найден"
-                ));
+        User user = userService.getCurrentUser();
 
         ClassroomColor color = classroomColorRepository.findById(request.getColorId())
                 .orElseGet(() -> classroomColorRepository.findAll()
@@ -87,10 +85,7 @@ public class ClassroomService {
                                 "В системе отсутствуют доступные цвета классов"
                         )));
 
-        Role creatorRole = roleRepository.findByCode(RoleCode.CREATOR.getCode())
-                .orElseThrow(() -> new IllegalStateException(
-                        "Роль CREATOR не найдена"
-                ));
+        Role creatorRole = roleService.getRoleByCode(RoleCode.CREATOR);
 
         if (classroomRepository.existsByInviteCode(request.getInviteCode())) {
             throw new ConflictException("Этот код уже используется");
@@ -134,10 +129,7 @@ public class ClassroomService {
             boolean isMyProjects,
             String search
     ) {
-        User user = userService.getCurrentUser()
-                .orElseThrow(() -> new UserNotFoundException(
-                        "Авторизованный пользователь не найден"
-                ));
+        User user = userService.getCurrentUser();
 
         Pageable pageable = PageRequest.of(
                 page,
@@ -171,10 +163,7 @@ public class ClassroomService {
      */
     @Transactional(readOnly = true)
     public DetailedClassroomResponse getDetailedClassroom(String classroomId) {
-        User user = userService.getCurrentUser()
-                .orElseThrow(() -> new UserNotFoundException(
-                        "Авторизованный пользователь не найден"
-                ));
+        User user = userService.getCurrentUser();
 
         return classroomMembershipRepository.findByClassroomIdAndUserId(
                         classroomId,
@@ -198,10 +187,7 @@ public class ClassroomService {
      */
     @Transactional(readOnly = true)
     public DetailedClassroomMembersResponse getDetailedClassroomMembers(String classroomId) {
-        User user = userService.getCurrentUser()
-                .orElseThrow(() -> new UserNotFoundException(
-                        "Авторизованный пользователь не найден"
-                ));
+        User user = userService.getCurrentUser();
 
         //todo перенести в метод сервиса
 
