@@ -136,7 +136,7 @@ const router = useRouter()
 
 function openClassroom() {
   router.push({
-    name: 'classroom',
+    name: 'classroom-feed',
     params: {
       classroomId: props.item.classId,
     },

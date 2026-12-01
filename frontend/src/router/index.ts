@@ -10,6 +10,9 @@ import LoginPage from '@/pages/LoginPage.vue'
 import RegistrationPage from '@/pages/RegistrationPage.vue'
 import HomePage from '@/pages/HomePage.vue'
 import ClassroomPage from "@/pages/ClassroomPage.vue";
+import ClassroomFeedTab from "@/components/tabs/class/ClassroomFeedTab.vue";
+import ClassroomAssignmentsTab from "@/components/tabs/class/ClassroomAssignmentsTab.vue";
+import ClassroomMembersTab from "@/components/tabs/class/ClassroomMembersTab.vue";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -65,8 +68,28 @@ const router = createRouter({
         },
         {
           path: ':classroomId',
-          name: 'classroom',
           component: ClassroomPage,
+          children: [
+            {
+              path: '',
+              redirect: { name: 'classroom-feed' },
+            },
+            {
+              path: 'feed',
+              name: 'classroom-feed',
+              component: ClassroomFeedTab
+            },
+            {
+              path: 'assignments',
+              name: 'classroom-assignments',
+              component: ClassroomAssignmentsTab
+            },
+            {
+              path: 'members',
+              name: 'classroom-members',
+              component: ClassroomMembersTab
+            },
+          ]
         },
       ],
     },

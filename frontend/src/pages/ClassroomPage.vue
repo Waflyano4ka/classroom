@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { inject, ref, watch } from 'vue'
+import { computed, inject, provide, ref, watch } from 'vue'
 import { useDisplay } from 'vuetify'
 import { useRoute, useRouter } from 'vue-router'
 import { API_PATHS } from "@/constants/apiPaths.ts";
@@ -8,20 +8,36 @@ import axios from "axios";
 import api from "@/services/api.ts";
 
 import type { DetailedClassroom } from "@/types/DetailedClassroom.ts";
-import type {SnackbarType} from "@/types/Snackbar.ts";
+import type { SnackbarType } from "@/types/Snackbar.ts";
 
 const { width } = useDisplay()
-const activeTab = ref('feed')
 const tabs = [
-  { title: 'Лента', value: 'feed' },
-  { title: 'Задания', value: 'assignments' },
-  { title: 'Участники', value: 'participants' },
+  { title: 'Лента', value: 'feed', routeName: 'classroom-feed' },
+  { title: 'Задания', value: 'assignments', routeName: 'classroom-assignments' },
+  { title: 'Участники', value: 'members', routeName: 'classroom-members' },
 ]
+
+const activeTab = computed({
+  get: () => tabs.find(tab => tab.routeName === route.name)?.value ?? 'feed',
+  set: (value: string) => {
+    const tab = tabs.find(tab => tab.value === value)
+
+    if (tab) {
+      router.push({
+        name: tab.routeName,
+        params: route.params,
+      })
+    }
+  },
+})
 
 const route = useRoute()
 const router = useRouter()
 
 const classroom = ref<DetailedClassroom | null>(null)
+
+provide('classroom', classroom)
+
 const loading = ref(false)
 
 const showSnackbar = inject<
@@ -151,25 +167,13 @@ watch(
         </v-tab>
       </v-tabs>
     </v-sheet>
-
     <v-sheet
       class="sheet pa-0"
-      :color="classroom?.colorHexCode"
+      color="background"
     >
-      <v-window v-model="activeTab">
-        <v-window-item value="feed">
-          Лента
-        </v-window-item>
-
-        <v-window-item value="assignments">
-          Задания
-        </v-window-item>
-
-        <v-window-item value="participants">
-          Участники
-        </v-window-item>
-      </v-window>
+      <router-view />
     </v-sheet>
+
   </v-container>
 </template>
 

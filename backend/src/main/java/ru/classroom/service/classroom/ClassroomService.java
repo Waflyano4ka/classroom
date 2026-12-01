@@ -19,7 +19,6 @@ import ru.classroom.exception.UserNotFoundException;
 import ru.classroom.repository.ClassroomColorRepository;
 import ru.classroom.repository.ClassroomMembershipRepository;
 import ru.classroom.repository.ClassroomRepository;
-import ru.classroom.repository.RoleRepository;
 import ru.classroom.service.role.RoleService;
 import ru.classroom.service.user.UserService;
 import ru.classroom.util.ClassroomCodeGenerator;

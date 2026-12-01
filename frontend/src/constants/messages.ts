@@ -24,6 +24,7 @@ export const MESSAGES = {
     ARCHIVE_SUCCESS: 'Архивирован класс',
     UNARCHIVE_ERROR: 'Не удалось разархивировать класс',
     UNARCHIVE_SUCCESS: 'Разархивирован класс',
+    GET_MEMBERS_ERROR: 'Не удалось загрузить участников класса',
   },
   CLASSROOM_MEMBERSHIP: {
     FAVOURITE_ERROR: 'Не удалось добавить класс в избранные',
