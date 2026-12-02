@@ -2,6 +2,7 @@
 import { computed, inject, provide, ref, watch } from 'vue'
 import { useDisplay } from 'vuetify'
 import { useRoute, useRouter } from 'vue-router'
+import { isCreator } from "@/constants/roles.ts";
 import { API_PATHS } from "@/constants/apiPaths.ts";
 import { MESSAGES } from "@/constants/messages.ts";
 import axios from "axios";
@@ -9,6 +10,7 @@ import api from "@/services/api.ts";
 
 import type { DetailedClassroom } from "@/types/DetailedClassroom.ts";
 import type { SnackbarType } from "@/types/Snackbar.ts";
+import EditClassDialog from "@/components/dialogs/class/EditClassDialog.vue";
 
 const { width } = useDisplay()
 const tabs = [
@@ -83,7 +85,7 @@ watch(
 <template>
   <v-container class="page-wrapper py-6" fluid>
     <v-sheet
-      class="sheet pa-0"
+      class="sheet pa-0 "
       :color="classroom?.colorHexCode"
     >
       <div class="classroom-header d-flex align-center justify-space-between ms-6 my-4 me-4">
@@ -95,15 +97,10 @@ watch(
         </h1>
 
         <div class="classroom-actions d-flex align-center ga-2">
-          <v-btn
-            variant="flat"
-            rounded="pill"
-            :color="classroom?.textHexCode"
-            :style="{ color: classroom?.colorHexCode }"
-            size="large"
-          >
-            Настройки
-          </v-btn>
+          <edit-class-dialog
+            v-if="classroom && isCreator(classroom.permissions)"
+            :classroom="classroom"
+          />
 
           <v-btn
             variant="flat"
@@ -117,8 +114,6 @@ watch(
           </v-btn>
         </div>
       </div>
-
-<!--      todo уменьшить текст на мобильном экране-->
 
       <div v-if="width >= 800" class="tabs">
         <v-spacer/>
@@ -167,6 +162,23 @@ watch(
         </v-tab>
       </v-tabs>
     </v-sheet>
+
+    <v-sheet class="sheet pa-0" color="background">
+      <v-alert
+        v-if="classroom?.archived"
+        color="secondary"
+        variant="tonal"
+        density="compact"
+        icon="mdi-archive-outline"
+        width="100%"
+        height="auto"
+        min-height="0"
+        class="ma-0 archive-alert text-center"
+      >
+        Данный класс находится в архиве!
+      </v-alert>
+    </v-sheet>
+
     <v-sheet
       class="sheet pa-0"
       color="background"
@@ -178,6 +190,12 @@ watch(
 </template>
 
 <style scoped>
+.archive-alert {
+  align-self: flex-start;
+  border-radius: 8px;
+  flex: 0 0 auto;
+}
+
 .page-wrapper {
   flex: 1;
   display: flex;
@@ -247,6 +265,11 @@ watch(
 }
 
 @media (max-width: 800px) {
+  .edit-class-wrapper {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+  }
 
   .classroom-header {
     flex-direction: column;

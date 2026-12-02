@@ -256,7 +256,8 @@ function openClassroom() {
 
 <style scoped>
 .class-card {
-  max-width: 360px;
+  width: 100%;
+  min-width: 0;
   overflow: visible;
 }
 
